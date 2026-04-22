@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crumb & Culture</title>
+    <meta
+      name="description"
+      content="Upload your bread recipe, share your bake story, and meet a community of artisan bread makers."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-grain" aria-hidden="true"></div>
+    <main class="shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">An online oven for craft bakers</p>
+          <h1>Crumb & Culture</h1>
+          <p class="lede">
+            Upload your bread recipe, plate it with a story, and pin it to a warm
+            community wall built for people who care about crust, crumb, and fermentation.
+          </p>
+          <div class="hero-actions">
+            <a href="#share-recipe" class="button button-primary">Share a recipe</a>
+            <a href="#community" class="button button-secondary">See the wall</a>
+          </div>
+          <ul class="hero-stats" aria-label="Community metrics">
+            <li><strong>1.8k</strong><span>loaves shared</span></li>
+            <li><strong>320</strong><span>starter keepers</span></li>
+            <li><strong>48h</strong><span>slowest proof</span></li>
+          </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="bread-orb">
+            <div class="bread-score bread-score-one"></div>
+            <div class="bread-score bread-score-two"></div>
+            <div class="bread-score bread-score-three"></div>
+          </div>
+          <div class="quote-card">
+            <p>“Good bread is patient bread.”</p>
+            <span>Shared by the morning bake circle</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="story-strip">
+        <article>
+          <span class="story-label">Hydration</span>
+          <p>Track flour, water, salt, and starter in one place.</p>
+        </article>
+        <article>
+          <span class="story-label">Bake Notes</span>
+          <p>Tell others what changed between your first loaf and your best one.</p>
+        </article>
+        <article>
+          <span class="story-label">Community</span>
+          <p>Let every bake sit beside the recipes that inspired it.</p>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <section class="panel panel-form" id="share-recipe">
+          <div class="panel-heading">
+            <p class="eyebrow">Upload a recipe</p>
+            <h2>Send your loaf to the wall</h2>
+          </div>
+          <form id="recipe-form" class="recipe-form">
+            <label>
+              Baker name
+              <input type="text" name="baker" placeholder="Amina, Luis, Theo..." required />
+            </label>
+            <label>
+              Bread name
+              <input type="text" name="title" placeholder="Burnished Country Sourdough" required />
+            </label>
+            <label>
+              Short recipe
+              <textarea
+                name="recipe"
+                rows="5"
+                placeholder="500g bread flour, 375g water, 10g salt, 100g starter..."
+                required
+              ></textarea>
+            </label>
+            <label>
+              Bake story
+              <textarea
+                name="story"
+                rows="4"
+                placeholder="What made this loaf work? What would you change next time?"
+                required
+              ></textarea>
+            </label>
+            <div class="inline-fields">
+              <label>
+                Style
+                <select name="style" required>
+                  <option value="Sourdough">Sourdough</option>
+                  <option value="Baguette">Baguette</option>
+                  <option value="Focaccia">Focaccia</option>
+                  <option value="Rye">Rye</option>
+                  <option value="Milk Bread">Milk Bread</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>
+                Hydration %
+                <input type="number" name="hydration" min="45" max="110" placeholder="75" required />
+              </label>
+            </div>
+            <label class="file-field">
+              Crumb shot or loaf photo
+              <input type="file" name="image" accept="image/*" />
+            </label>
+            <button type="submit" class="button button-primary">Add to community wall</button>
+            <p class="form-note">
+              This static version keeps submissions in the browser so you can prototype the community
+              flow before adding a shared backend.
+            </p>
+          </form>
+        </section>
+
+        <aside class="panel panel-feature">
+          <div class="panel-heading">
+            <p class="eyebrow">Why it feels handmade</p>
+            <h2>Built with the mood of a flour-dusted counter</h2>
+          </div>
+          <ul class="feature-list">
+            <li>Warm grain textures and scored-loaf illustration instead of generic app chrome.</li>
+            <li>Editorial typography that feels closer to a recipe journal than a dashboard.</li>
+            <li>Community cards styled like recipe slips pinned up after a shared market bake.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section class="community" id="community">
+        <div class="panel-heading">
+          <p class="eyebrow">Community wall</p>
+          <h2>Fresh loaves from bread makers</h2>
+        </div>
+        <div id="recipe-feed" class="recipe-feed" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <template id="recipe-card-template">
+      <article class="recipe-card">
+        <div class="recipe-image-wrap">
+          <img class="recipe-image" alt="" />
+        </div>
+        <div class="recipe-card-body">
+          <div class="recipe-card-topline">
+            <span class="recipe-style"></span>
+            <span class="recipe-hydration"></span>
+          </div>
+          <h3 class="recipe-title"></h3>
+          <p class="recipe-baker"></p>
+          <p class="recipe-story"></p>
+          <div class="recipe-section">
+            <span>Recipe</span>
+            <p class="recipe-text"></p>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+  </html>

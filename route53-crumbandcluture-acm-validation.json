@@ -1,0 +1,18 @@
+{
+  "Comment": "ACM DNS validation for crumbandcluture.com",
+  "Changes": [
+    {
+      "Action": "UPSERT",
+      "ResourceRecordSet": {
+        "Name": "_e941244479d23cceff93b15b2a2a34af.crumbandcluture.com.",
+        "Type": "CNAME",
+        "TTL": 300,
+        "ResourceRecords": [
+          {
+            "Value": "_d8937428901c3c01c67a265a789237c0.jkddzztszm.acm-validations.aws."
+          }
+        ]
+      }
+    }
+  ]
+}
