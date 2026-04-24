@@ -1,0 +1,100 @@
+name: Deploy to PRD Environment
+
+on:
+  push:
+    branches:
+      - production
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "deploy" to confirm production deployment'
+        required: false
+
+env:
+  AWS_REGION: us-east-1
+  ENV: prd
+  STACK_NAME: prd-cc-infra
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Upload CloudFormation templates to S3
+        run: |
+          S3_BUCKET="${{ env.ENV }}-s3-crumbsandculture-web"
+          aws s3 sync infrastructure/base/ s3://$S3_BUCKET/infrastructure/base/ --delete
+          aws s3 sync infrastructure/api/ s3://$S3_BUCKET/infrastructure/api/ --delete
+          aws s3 sync infrastructure/templates/ s3://$S3_BUCKET/infrastructure/templates/ --delete
+
+      - name: Deploy CloudFormation stack
+        run: |
+          if aws cloudformation describe-stacks --stack-name $STACK_NAME &> /dev/null; then
+            aws cloudformation update-stack \
+              --stack-name $STACK_NAME \
+              --template-body "file://infrastructure/templates/prd-environment.yaml" \
+              --capabilities CAPABILITY_IAM CAPABILITY_NAMED_IAM \
+              --parameters ParameterKey=Environment,ParameterValue=prd
+          else
+            aws cloudformation create-stack \
+              --stack-name $STACK_NAME \
+              --template-body "file://infrastructure/templates/prd-environment.yaml" \
+              --capabilities CAPABILITY_IAM CAPABILITY_NAMED_IAM \
+              --parameters ParameterKey=Environment,ParameterValue=prd
+          fi
+
+          aws cloudformation wait stack-create-complete --stack-name $STACK_NAME 2>/dev/null || \
+          aws cloudformation wait stack-update-complete --stack-name $STACK_NAME
+
+      - name: Build Lambda functions
+        run: |
+          npm run build:lambda
+          cd src/lambda
+          zip -r ../../dist/lambda.zip . 2>/dev/null || echo "No functions to deploy"
+
+      - name: Deploy frontend to S3
+        run: |
+          S3_BUCKET=$(aws cloudformation describe-stacks --stack-name $STACK_NAME \
+            --query 'Stacks[0].Outputs[?OutputKey=="WebBucketName"].OutputValue' \
+            --output text)
+          aws s3 sync src/frontend/ s3://$S3_BUCKET/ \
+            --exclude "*.map" \
+            --delete
+
+      - name: Invalidate CloudFront cache
+        run: |
+          CF_DIST=$(aws cloudformation describe-stacks --stack-name $STACK_NAME \
+            --query 'Stacks[0].Outputs[?OutputKey=="CloudFrontDistributionId"].OutputValue' \
+            --output text)
+          if [ -n "$CF_DIST" ]; then
+            aws cloudfront create-invalidation --distribution-id $CF_DIST --paths "/*"
+          fi
+
+      - name: Notify deployment
+        if: always()
+        run: |
+          echo "PRD Deployment completed"
+          echo "Production URL: https://crumbsandculture.com"

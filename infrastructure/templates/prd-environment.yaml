@@ -1,0 +1,125 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Crumbs & Culture - PRD Environment Stack'
+
+Parameters:
+  StackSuffix:
+    Type: String
+    Default: ''
+    Description: Optional suffix to add to stack names (for multi-environment deployments)
+
+Resources:
+  # ============================================
+  # BASE INFRASTRUCTURE
+  # ============================================
+
+  # DynamoDB Table
+  DynamoDBStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ../base/dynamodb.yaml
+      Parameters:
+        Environment: prd
+
+  # Cognito User Pool
+  CognitoStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ../base/cognito.yaml
+      Parameters:
+        Environment: prd
+
+  # S3 Buckets and CloudFront
+  S3Stack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ../base/s3.yaml
+      Parameters:
+        Environment: prd
+
+  # IAM Roles
+  IAMStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ../base/iam.yaml
+      Parameters:
+        Environment: prd
+
+  # ============================================
+  # API INFRASTRUCTURE
+  # ============================================
+
+  # API Gateway
+  APIGatewayStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ../api/api-gateway.yaml
+      Parameters:
+        Environment: prd
+        LambdaExecutionRoleArn: !GetAtt IAMStack.Outputs.LambdaExecutionRoleArn
+        CloudWatchRoleArn: !GetAtt IAMStack.Outputs.APIGatewayCloudWatchRoleArn
+
+Outputs:
+  # DynamoDB
+  DynamoDBTableName:
+    Description: DynamoDB Table Name
+    Value: !GetAtt DynamoDBStack.Outputs.TableName
+
+  DynamoDBTableArn:
+    Description: DynamoDB Table ARN
+    Value: !GetAtt DynamoDBStack.Outputs.TableArn
+
+  # Cognito
+  UserPoolId:
+    Description: Cognito User Pool ID
+    Value: !GetAtt CognitoStack.Outputs.UserPoolId
+
+  UserPoolArn:
+    Description: Cognito User Pool ARN
+    Value: !GetAtt CognitoStack.Outputs.UserPoolArn
+
+  UserPoolClientId:
+    Description: Cognito User Pool Client ID
+    Value: !GetAtt CognitoStack.Outputs.UserPoolClientId
+
+  UserPoolDomainUrl:
+    Description: Cognito User Pool Domain URL
+    Value: !GetAtt CognitoStack.Outputs.UserPoolDomainUrl
+
+  # S3
+  WebBucketName:
+    Description: Website S3 Bucket Name
+    Value: !GetAtt S3Stack.Outputs.WebBucketName
+
+  WebBucketUrl:
+    Description: Website S3 Bucket URL
+    Value: !GetAtt S3Stack.Outputs.WebBucketUrl
+
+  ImagesBucketName:
+    Description: Images S3 Bucket Name
+    Value: !GetAtt S3Stack.Outputs.ImagesBucketName
+
+  CloudFrontDistributionId:
+    Description: CloudFront Distribution ID
+    Value: !GetAtt S3Stack.Outputs.CloudFrontDistributionId
+
+  CloudFrontDomainName:
+    Description: CloudFront Distribution Domain Name
+    Value: !GetAtt S3Stack.Outputs.CloudFrontDomainName
+
+  # IAM
+  LambdaExecutionRoleArn:
+    Description: Lambda Execution Role ARN
+    Value: !GetAtt IAMStack.Outputs.LambdaExecutionRoleArn
+
+  # API Gateway
+  RestApiId:
+    Description: REST API ID
+    Value: !GetAtt APIGatewayStack.Outputs.RestApiId
+
+  RestApiRootId:
+    Description: REST API Root Resource ID
+    Value: !GetAtt APIGatewayStack.Outputs.RestApiRootId
+
+  APIStageUrl:
+    Description: API Gateway Stage URL
+    Value: !GetAtt APIGatewayStack.Outputs.StageUrl

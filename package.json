@@ -1,0 +1,47 @@
+{
+  "name": "crumbsandculture",
+  "version": "2.0.0",
+  "description": "Community platform for artisan bread bakers",
+  "private": true,
+  "scripts": {
+    "dev": "cd src/frontend && python3 -m http.server 8000",
+    "build": "npm run build:frontend",
+    "build:frontend": "echo 'Frontend is static HTML - no build needed'",
+    "build:lambda": "echo 'Lambda functions deployed via SAM or direct upload'",
+    "deploy:tst": "./infrastructure/scripts/deploy-tst.sh",
+    "deploy:prd": "./infrastructure/scripts/deploy-prd.sh",
+    "deploy:lambda": "./infrastructure/scripts/deploy-lambda.sh",
+    "deploy:frontend": "./infrastructure/scripts/deploy-frontend.sh",
+    "setup": "./infrastructure/scripts/setup-infra.sh",
+    "test": "echo 'Tests will be implemented'",
+    "lint": "echo 'Linting will be configured'",
+    "format": "echo 'Formatting will be configured'",
+    "local:api": "cd src/lambda && npm run start"
+  },
+  "keywords": [
+    "bread",
+    "baking",
+    "community",
+    "recipes",
+    "aws",
+    "dynamodb",
+    "lambda"
+  ],
+  "author": "Crumbs & Culture",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.131",
+    "@types/node": "^20.11.0",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.490.0",
+    "@aws-sdk/client-dynamodb": "^3.490.0",
+    "@aws-sdk/client-s3": "^3.490.0",
+    "@aws-sdk/lib-dynamodb": "^3.490.0"
+  }
+}

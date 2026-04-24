@@ -4,7 +4,7 @@
     {
       "Action": "UPSERT",
       "ResourceRecordSet": {
-        "Name": "crumbandcluture.com.",
+        "Name": "crumbsandculture.com.",
         "Type": "A",
         "AliasTarget": {
           "HostedZoneId": "Z3AQBSTGFYJSTF",

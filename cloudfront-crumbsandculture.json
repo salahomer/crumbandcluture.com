@@ -1,10 +1,11 @@
 {
   "DistributionConfig": {
-    "CallerReference": "crumbandcluture-20260422T233459Z",
+    "CallerReference": "crumbsandculture-20260423T021500Z",
     "Aliases": {
-      "Quantity": 1,
+      "Quantity": 2,
       "Items": [
-        "crumbandcluture.com"
+        "crumbsandculture.com",
+        "www.crumbsandculture.com"
       ]
     },
     "DefaultRootObject": "index.html",
@@ -12,8 +13,8 @@
       "Quantity": 1,
       "Items": [
         {
-          "Id": "crumbandcluture-s3-website",
-          "DomainName": "crumbandcluture.com.s3-website-us-east-1.amazonaws.com",
+          "Id": "crumbsandculture-s3-website",
+          "DomainName": "crumbsandculture.com.s3-website-us-east-1.amazonaws.com",
           "CustomOriginConfig": {
             "HTTPPort": 80,
             "HTTPSPort": 443,
@@ -38,7 +39,7 @@
       "Quantity": 0
     },
     "DefaultCacheBehavior": {
-      "TargetOriginId": "crumbandcluture-s3-website",
+      "TargetOriginId": "crumbsandculture-s3-website",
       "TrustedSigners": {
         "Enabled": false,
         "Quantity": 0
@@ -93,7 +94,7 @@
         }
       ]
     },
-    "Comment": "HTTPS distribution for crumbandcluture.com",
+    "Comment": "HTTPS distribution for crumbsandculture.com and www.crumbsandculture.com",
     "Logging": {
       "Enabled": false,
       "IncludeCookies": false,
@@ -104,10 +105,10 @@
     "Enabled": true,
     "ViewerCertificate": {
       "CloudFrontDefaultCertificate": false,
-      "ACMCertificateArn": "arn:aws:acm:us-east-1:174751187685:certificate/aeaac732-1d7d-4651-8557-2c9fd5aedfa7",
+      "ACMCertificateArn": "arn:aws:acm:us-east-1:174751187685:certificate/5646b702-1e0e-46b3-8fce-55f3d53c730b",
       "SSLSupportMethod": "sni-only",
       "MinimumProtocolVersion": "TLSv1.2_2021",
-      "Certificate": "arn:aws:acm:us-east-1:174751187685:certificate/aeaac732-1d7d-4651-8557-2c9fd5aedfa7",
+      "Certificate": "arn:aws:acm:us-east-1:174751187685:certificate/5646b702-1e0e-46b3-8fce-55f3d53c730b",
       "CertificateSource": "acm"
     },
     "Restrictions": {

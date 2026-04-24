@@ -1,0 +1,309 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Crumbs & Culture - Lambda Functions'
+
+Parameters:
+  Environment:
+    Type: String
+    AllowedValues:
+      - tst
+      - prd
+  LambdaExecutionRoleArn:
+    Type: String
+  TableName:
+    Type: String
+  UserPoolId:
+    Type: String
+  UserPoolClientId:
+    Type: String
+  ImagesBucketName:
+    Type: String
+
+Resources:
+  # Auth Functions
+  LambdaRegister:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-register'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: auth/register.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          USER_POOL_ID: !Ref UserPoolId
+          USER_POOL_CLIENT_ID: !Ref UserPoolClientId
+          ENVIRONMENT: !Ref Environment
+
+  LambdaLogin:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-login'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: auth/login.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          USER_POOL_ID: !Ref UserPoolId
+          USER_POOL_CLIENT_ID: !Ref UserPoolClientId
+          ENVIRONMENT: !Ref Environment
+
+  # Recipe Functions
+  LambdaListRecipes:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-list-recipes'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: recipes/list.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          ENVIRONMENT: !Ref Environment
+
+  LambdaGetRecipe:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-get-recipe'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: recipes/get.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          ENVIRONMENT: !Ref Environment
+
+  LambdaCreateRecipe:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-create-recipe'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: recipes/create.handler
+      Runtime: nodejs20.x
+      MemorySize: 512
+      Timeout: 60
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          IMAGES_BUCKET: !Ref ImagesBucketName
+          ENVIRONMENT: !Ref Environment
+
+  LambdaUpdateRecipe:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-update-recipe'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: recipes/update.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          IMAGES_BUCKET: !Ref ImagesBucketName
+          ENVIRONMENT: !Ref Environment
+
+  LambdaDeleteRecipe:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-delete-recipe'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: recipes/delete.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          ENVIRONMENT: !Ref Environment
+
+  # Star Functions
+  LambdaStarRecipe:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-star-recipe'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: stars/star.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          ENVIRONMENT: !Ref Environment
+
+  LambdaUnstarRecipe:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-unstar-recipe'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: stars/unstar.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          ENVIRONMENT: !Ref Environment
+
+  # Review Functions
+  LambdaListReviews:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-list-reviews'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: reviews/list.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          ENVIRONMENT: !Ref Environment
+
+  LambdaCreateReview:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-create-review'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: reviews/create.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          ENVIRONMENT: !Ref Environment
+
+  # Discussion Functions
+  LambdaListDiscussions:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-list-discussions'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: discussions/list.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          ENVIRONMENT: !Ref Environment
+
+  LambdaCreateDiscussion:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-create-discussion'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: discussions/create.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          ENVIRONMENT: !Ref Environment
+
+  # Admin Functions
+  LambdaAdminStats:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-admin-stats'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: admin/stats.handler
+      Runtime: nodejs20.x
+      MemorySize: 512
+      Timeout: 60
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          ENVIRONMENT: !Ref Environment
+
+  LambdaAdminUsers:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-admin-users'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: admin/users.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          USER_POOL_ID: !Ref UserPoolId
+          ENVIRONMENT: !Ref Environment
+
+  LambdaAdminFlagged:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-admin-flagged'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: admin/flagged.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 30
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref TableName
+          ENVIRONMENT: !Ref Environment
+
+  # Upload Function
+  LambdaUploadImage:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${Environment}-lambda-cc-upload-image'
+      Role: !Ref LambdaExecutionRoleArn
+      Handler: uploads/uploadImage.handler
+      Runtime: nodejs20.x
+      MemorySize: 512
+      Timeout: 60
+      Environment:
+        Variables:
+          IMAGES_BUCKET: !Ref ImagesBucketName
+          TABLE_NAME: !Ref TableName
+          ENVIRONMENT: !Ref Environment
+
+Outputs:
+  LambdaRegisterArn:
+    Value: !GetAtt LambdaRegister.Arn
+  LambdaLoginArn:
+    Value: !GetAtt LambdaLogin.Arn
+  LambdaListRecipesArn:
+    Value: !GetAtt LambdaListRecipes.Arn
+  LambdaGetRecipeArn:
+    Value: !GetAtt LambdaGetRecipe.Arn
+  LambdaCreateRecipeArn:
+    Value: !GetAtt LambdaCreateRecipe.Arn
+  LambdaUpdateRecipeArn:
+    Value: !GetAtt LambdaUpdateRecipe.Arn
+  LambdaDeleteRecipeArn:
+    Value: !GetAtt LambdaDeleteRecipe.Arn
+  LambdaStarRecipeArn:
+    Value: !GetAtt LambdaStarRecipe.Arn
+  LambdaUnstarRecipeArn:
+    Value: !GetAtt LambdaUnstarRecipe.Arn
+  LambdaListReviewsArn:
+    Value: !GetAtt LambdaListReviews.Arn
+  LambdaCreateReviewArn:
+    Value: !GetAtt LambdaCreateReview.Arn
+  LambdaListDiscussionsArn:
+    Value: !GetAtt LambdaListDiscussions.Arn
+  LambdaCreateDiscussionArn:
+    Value: !GetAtt LambdaCreateDiscussion.Arn
+  LambdaAdminStatsArn:
+    Value: !GetAtt LambdaAdminStats.Arn
+  LambdaAdminUsersArn:
+    Value: !GetAtt LambdaAdminUsers.Arn
+  LambdaAdminFlaggedArn:
+    Value: !GetAtt LambdaAdminFlagged.Arn
+  LambdaUploadImageArn:
+    Value: !GetAtt LambdaUploadImage.Arn

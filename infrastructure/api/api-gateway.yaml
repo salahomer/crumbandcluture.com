@@ -1,0 +1,122 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Crumbs & Culture - API Gateway'
+
+Parameters:
+  Environment:
+    Type: String
+    AllowedValues:
+      - tst
+      - prd
+  LambdaExecutionRoleArn:
+    Type: String
+  CloudWatchRoleArn:
+    Type: String
+
+Resources:
+  # API Gateway REST API
+  RestApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub '${Environment}-apigw-cc-api'
+      Description: Crumbs & Culture API Gateway
+      BinaryMediaTypes:
+        - 'image/*'
+      EndpointConfiguration:
+        Types:
+          - REGIONAL
+
+  # /auth resource
+  AuthResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !GetAtt RestApi.RootResourceId
+      PathPart: auth
+
+  # /recipes resource
+  RecipesResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !GetAtt RestApi.RootResourceId
+      PathPart: recipes
+
+  # /recipes/{id} resource
+  RecipeByIdResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !Ref RecipesResource
+      PathPart: '{id}'
+
+  # /users resource
+  UsersResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !GetAtt RestApi.RootResourceId
+      PathPart: users
+
+  # /uploads resource
+  UploadsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !GetAtt RestApi.RootResourceId
+      PathPart: uploads
+
+  # /admin resource
+  AdminResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !GetAtt RestApi.RootResourceId
+      PathPart: admin
+
+  # /sponsors resource
+  SponsorsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !GetAtt RestApi.RootResourceId
+      PathPart: sponsors
+
+  # Cognito Authorizer
+  CognitoAuthorizer:
+    Type: AWS::ApiGateway::Authorizer
+    Properties:
+      Name: !Sub '${Environment}-cognito-authorizer'
+      Type: COGNITO_USER_POOLS
+      RestApiId: !Ref RestApi
+      ProviderARNs:
+        - !Sub 'arn:aws:cognito-idp:${AWS::Region}:${AWS::AccountId}:userpool/${Environment}-cognito-cc-userpool'
+      AuthTtl: 3600
+
+  # API Gateway Method Settings
+  MethodSettings:
+    Type: AWS::ApiGateway::MethodSettings
+    Properties:
+      RestApiId: !Ref RestApi
+      StageName: api
+      MethodPath: '*'
+      Settings:
+        MetricsEnabled: true
+        LoggingLevel: INFO
+        DataTraceEnabled: true
+
+Outputs:
+  RestApiId:
+    Description: REST API ID
+    Value: !Ref RestApi
+    Export:
+      Name: !Sub '${AWS::StackName}-RestApiId'
+  RestApiRootId:
+    Description: REST API Root Resource ID
+    Value: !GetAtt RestApi.RootResourceId
+    Export:
+      Name: !Sub '${AWS::StackName}-RestApiRootId'
+  StageUrl:
+    Description: API Gateway Stage URL
+    Value: !Sub 'https://${RestApi}.execute-api.${AWS::Region}.amazonaws.com/api'
+    Export:
+      Name: !Sub '${AWS::StackName}-StageUrl'

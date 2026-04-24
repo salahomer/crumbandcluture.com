@@ -1,0 +1,31 @@
+{
+  "Comment": "ACM DNS validation for crumbsandculture.com and www.crumbsandculture.com",
+  "Changes": [
+    {
+      "Action": "UPSERT",
+      "ResourceRecordSet": {
+        "Name": "_b7e5215bd91d287fcd4d6da6736e8019.crumbsandculture.com.",
+        "Type": "CNAME",
+        "TTL": 300,
+        "ResourceRecords": [
+          {
+            "Value": "_ed93ee868dc5e788a115bc19d9fd3056.jkddzztszm.acm-validations.aws."
+          }
+        ]
+      }
+    },
+    {
+      "Action": "UPSERT",
+      "ResourceRecordSet": {
+        "Name": "_8efc5a5eae581d8dc4e272258c58fda1.www.crumbsandculture.com.",
+        "Type": "CNAME",
+        "TTL": 300,
+        "ResourceRecords": [
+          {
+            "Value": "_4f2976aa1bbb4ff2cba00b5baed0e3ad.jkddzztszm.acm-validations.aws."
+          }
+        ]
+      }
+    }
+  ]
+}

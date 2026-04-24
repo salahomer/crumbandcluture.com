@@ -9,11 +9,11 @@ Static one-page bread community site with an artisan visual style.
 - `app.js`: recipe submission and community wall rendering
 - `deploy.sh`: syncs site artifacts to an S3 bucket
 - `bucket-policy.json`: sample public-read policy for a generic S3 website bucket
-- `crumbandcluture-policy.json`: public-read policy for the production domain bucket
-- `cloudfront-crumbandcluture.json`: CloudFront distribution config used for HTTPS
-- `route53-crumbandcluture-acm-validation.json`: Route 53 change set for ACM DNS validation
-- `route53-crumbandcluture-apex.json`: Route 53 alias to the S3 website endpoint
-- `route53-crumbandcluture-cloudfront.json`: Route 53 alias to the CloudFront distribution
+- `crumbsandculture-policy.json`: public-read policy for the production domain bucket
+- `cloudfront-crumbsandculture.json`: CloudFront distribution config used for HTTPS
+- `route53-crumbsandculture-acm-validation.json`: Route 53 change set for ACM DNS validation
+- `route53-crumbsandculture-apex.json`: Route 53 alias to the S3 website endpoint
+- `route53-crumbsandculture-cloudfront.json`: Route 53 alias to the CloudFront distribution
 
 ## Local preview
 
@@ -72,26 +72,26 @@ http://YOUR_BUCKET_NAME.s3-website-us-east-1.amazonaws.com
 
 ## Custom domain and HTTPS
 
-For an apex domain like `crumbandcluture.com`, the S3 website bucket must match the domain name.
+For an apex domain like `crumbsandculture.com`, the S3 website bucket must match the domain name.
 
 ### 1. Create the domain bucket
 
 ```bash
-aws s3 mb s3://crumbandcluture.com --region us-east-1
-aws s3 website s3://crumbandcluture.com --index-document index.html --region us-east-1
-./deploy.sh crumbandcluture.com us-east-1
+aws s3 mb s3://crumbsandculture.com --region us-east-1
+aws s3 website s3://crumbsandculture.com --index-document index.html --region us-east-1
+./deploy.sh crumbsandculture.com us-east-1
 ```
 
 ### 2. Allow public website reads
 
 ```bash
 aws s3api put-public-access-block \
-  --bucket crumbandcluture.com \
+  --bucket crumbsandculture.com \
   --public-access-block-configuration BlockPublicAcls=false,IgnorePublicAcls=false,BlockPublicPolicy=false,RestrictPublicBuckets=false
 
 aws s3api put-bucket-policy \
-  --bucket crumbandcluture.com \
-  --policy file://crumbandcluture-policy.json
+  --bucket crumbsandculture.com \
+  --policy file://crumbsandculture-policy.json
 ```
 
 ### 3. Point Route 53 to the S3 website endpoint
@@ -99,21 +99,21 @@ aws s3api put-bucket-policy \
 Hosted zone used in this project:
 
 ```text
-Z06024761OH8RQYALW0BG
+Z0590184LL9HAASG1FW2
 ```
 
 Apply the Route 53 alias change:
 
 ```bash
 aws route53 change-resource-record-sets \
-  --hosted-zone-id Z06024761OH8RQYALW0BG \
-  --change-batch file://route53-crumbandcluture-apex.json
+  --hosted-zone-id Z0590184LL9HAASG1FW2 \
+  --change-batch file://route53-crumbsandculture-apex.json
 ```
 
 This serves the site at:
 
 ```text
-http://crumbandcluture.com
+http://crumbsandculture.com
 ```
 
 ### 4. Add HTTPS with ACM and CloudFront
@@ -122,7 +122,7 @@ Request a certificate in `us-east-1`:
 
 ```bash
 aws acm request-certificate \
-  --domain-name crumbandcluture.com \
+  --domain-name crumbsandculture.com \
   --validation-method DNS \
   --key-algorithm RSA_2048 \
   --region us-east-1
@@ -140,37 +140,37 @@ Create the validation record in Route 53:
 
 ```bash
 aws route53 change-resource-record-sets \
-  --hosted-zone-id Z06024761OH8RQYALW0BG \
-  --change-batch file://route53-crumbandcluture-acm-validation.json
+  --hosted-zone-id Z0590184LL9HAASG1FW2 \
+  --change-batch file://route53-crumbsandculture-acm-validation.json
 ```
 
 Wait until the certificate status is `ISSUED`, then create the CloudFront distribution:
 
 ```bash
 aws cloudfront create-distribution \
-  --cli-input-json file://cloudfront-crumbandcluture.json
+  --cli-input-json file://cloudfront-crumbsandculture.json
 ```
 
 Finally, repoint the apex domain from S3 to CloudFront:
 
 ```bash
 aws route53 change-resource-record-sets \
-  --hosted-zone-id Z06024761OH8RQYALW0BG \
-  --change-batch file://route53-crumbandcluture-cloudfront.json
+  --hosted-zone-id Z0590184LL9HAASG1FW2 \
+  --change-batch file://route53-crumbsandculture-cloudfront.json
 ```
 
 Expected URLs:
 
 ```text
-http://crumbandcluture.com
-https://crumbandcluture.com
+http://crumbsandculture.com
+https://crumbsandculture.com
 ```
 
 ### Current production resources
 
 ```text
-Hosted zone: Z06024761OH8RQYALW0BG
-Domain bucket: crumbandcluture.com
+Hosted zone: Z0590184LL9HAASG1FW2
+Domain bucket: crumbsandculture.com
 Legacy artifact bucket: crumb-and-culture-174751187685-20260422
 Certificate ARN: arn:aws:acm:us-east-1:174751187685:certificate/aeaac732-1d7d-4651-8557-2c9fd5aedfa7
 CloudFront distribution ID: ELYLYPJME0VBK
@@ -207,15 +207,15 @@ aws s3 rb s3://crumb-and-culture-174751187685-20260422
 Delete the production domain bucket after removing DNS or CloudFront dependencies:
 
 ```bash
-aws s3 rm s3://crumbandcluture.com --recursive
-aws s3 rb s3://crumbandcluture.com
+aws s3 rm s3://crumbsandculture.com --recursive
+aws s3 rb s3://crumbsandculture.com
 ```
 
 Delete the Route 53 validation and alias records by changing the Route 53 JSON files from `UPSERT` to `DELETE`, then run:
 
 ```bash
 aws route53 change-resource-record-sets \
-  --hosted-zone-id Z06024761OH8RQYALW0BG \
+  --hosted-zone-id Z0590184LL9HAASG1FW2 \
   --change-batch file://YOUR_DELETE_CHANGESET.json
 ```
 
